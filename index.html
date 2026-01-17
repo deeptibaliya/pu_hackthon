@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Dashboard Hub - Transport OptiSys</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13ec5b",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#102216",
+                        "surface-dark": "#1a2e22",
+                        "surface-card": "#23482f",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"],
+                        "body": ["Public Sans", "sans-serif"],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+
+<body
+    class="bg-background-dark font-display min-h-screen flex flex-col items-center justify-center p-6 relative overflow-hidden">
+    <!-- Background Effects -->
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/5 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/5 rounded-full blur-[120px]"></div>
+    </div>
+
+    <div class="z-10 w-full max-w-6xl">
+        <div class="text-center mb-12">
+            <div
+                class="inline-flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-2 rounded-full mb-6 backdrop-blur-md">
+                <span class="relative flex h-3 w-3">
+                    <span
+                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                </span>
+                <span class="text-primary text-sm font-medium tracking-wide uppercase">System Operational</span>
+            </div>
+            <h1 class="text-white text-4xl md:text-5xl font-bold tracking-tight mb-4">Transport OptiSys <span
+                    class="text-primary">Command Center</span></h1>
+            <p class="text-white/60 text-lg max-w-2xl mx-auto">Centralized control hub for fleet monitoring, safety
+                management, and route optimization across the New Delhi region.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Module 1: Live Fleet Map -->
+            <a href="fleet-live-map.html"
+                class="group relative bg-surface-card/40 hover:bg-surface-card/60 border border-white/10 hover:border-primary/50 rounded-2xl p-6 transition-all duration-300 hover:shadow-[0_0_30px_rgba(19,236,91,0.15)] flex flex-col h-64 overflow-hidden backdrop-blur-sm">
+                <div
+                    class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity transform group-hover:scale-110 duration-500">
+                    <span class="material-symbols-outlined text-[120px] text-primary">map</span>
+                </div>
+                <div class="mb-auto z-10">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-primary/20 text-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                        <span class="material-symbols-outlined text-2xl">location_on</span>
+                    </div>
+                    <h3 class="text-white text-xl font-bold mb-2">Live Fleet Map</h3>
+                    <p class="text-white/60 text-sm leading-relaxed">Real-time tracking of all 845 active units with
+                        congestion overlays and ETA predictions.</p>
+                </div>
+                <div
+                    class="mt-4 flex items-center text-primary text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0 duration-300">
+                    Launch Module <span class="material-symbols-outlined text-sm ml-1">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Module 2: Incident Management -->
+            <a href="safety-center.html"
+                class="group relative bg-surface-card/40 hover:bg-surface-card/60 border border-white/10 hover:border-red-500/50 rounded-2xl p-6 transition-all duration-300 hover:shadow-[0_0_30px_rgba(239,68,68,0.15)] flex flex-col h-64 overflow-hidden backdrop-blur-sm">
+                <div
+                    class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity transform group-hover:scale-110 duration-500">
+                    <span class="material-symbols-outlined text-[120px] text-red-500">emergency</span>
+                </div>
+                <div class="mb-auto z-10">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-red-500/20 text-red-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                        <span class="material-symbols-outlined text-2xl">warning</span>
+                    </div>
+                    <h3 class="text-white text-xl font-bold mb-2">Incident Desk</h3>
+                    <p class="text-white/60 text-sm leading-relaxed">Emergency ticketing system, SOS dispatch, and
+                        breakdown management workflow.</p>
+                </div>
+                <div
+                    class="mt-4 flex items-center text-red-500 text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0 duration-300">
+                    View Incidents <span class="material-symbols-outlined text-sm ml-1">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Module 3: Crowd Heatmap -->
+            <a href="crowd-heatmap.html"
+                class="group relative bg-surface-card/40 hover:bg-surface-card/60 border border-white/10 hover:border-purple-500/50 rounded-2xl p-6 transition-all duration-300 hover:shadow-[0_0_30px_rgba(168,85,247,0.15)] flex flex-col h-64 overflow-hidden backdrop-blur-sm">
+                <div
+                    class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity transform group-hover:scale-110 duration-500">
+                    <span class="material-symbols-outlined text-[120px] text-purple-500">groups</span>
+                </div>
+                <div class="mb-auto z-10">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                        <span class="material-symbols-outlined text-2xl">bar_chart</span>
+                    </div>
+                    <h3 class="text-white text-xl font-bold mb-2">Crowd Heatmaps</h3>
+                    <p class="text-white/60 text-sm leading-relaxed">Visual analysis of passenger density and demand
+                        patterns across zones.</p>
+                </div>
+                <div
+                    class="mt-4 flex items-center text-purple-500 text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0 duration-300">
+                    Analyze Density <span class="material-symbols-outlined text-sm ml-1">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Module 4: Performance Analytics -->
+            <a href="fleet-performance-analytics.html"
+                class="group relative bg-surface-card/40 hover:bg-surface-card/60 border border-white/10 hover:border-blue-500/50 rounded-2xl p-6 transition-all duration-300 hover:shadow-[0_0_30px_rgba(59,130,246,0.15)] flex flex-col h-64 overflow-hidden backdrop-blur-sm">
+                <div
+                    class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity transform group-hover:scale-110 duration-500">
+                    <span class="material-symbols-outlined text-[120px] text-blue-500">monitoring</span>
+                </div>
+                <div class="mb-auto z-10">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                        <span class="material-symbols-outlined text-2xl">trending_up</span>
+                    </div>
+                    <h3 class="text-white text-xl font-bold mb-2">Fleet Analytics</h3>
+                    <p class="text-white/60 text-sm leading-relaxed">Deep dive into fuel efficiency, driver performance,
+                        and operational costs.</p>
+                </div>
+                <div
+                    class="mt-4 flex items-center text-blue-500 text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0 duration-300">
+                    View Reports <span class="material-symbols-outlined text-sm ml-1">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Module 5: Route Optimization -->
+            <a href="route-optimization.html"
+                class="group relative bg-surface-card/40 hover:bg-surface-card/60 border border-white/10 hover:border-amber-500/50 rounded-2xl p-6 transition-all duration-300 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] flex flex-col h-64 overflow-hidden backdrop-blur-sm">
+                <div
+                    class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity transform group-hover:scale-110 duration-500">
+                    <span class="material-symbols-outlined text-[120px] text-amber-500">alt_route</span>
+                </div>
+                <div class="mb-auto z-10">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                        <span class="material-symbols-outlined text-2xl">network_node</span>
+                    </div>
+                    <h3 class="text-white text-xl font-bold mb-2">AI Optimization</h3>
+                    <p class="text-white/60 text-sm leading-relaxed">AI-driven route planning and dynamic scheduling
+                        adjustments.</p>
+                </div>
+                <div
+                    class="mt-4 flex items-center text-amber-500 text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0 duration-300">
+                    Optimize Routes <span class="material-symbols-outlined text-sm ml-1">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- Module 6: Green Impact -->
+            <a href="environmental-impact.html"
+                class="group relative bg-surface-card/40 hover:bg-surface-card/60 border border-white/10 hover:border-emerald-500/50 rounded-2xl p-6 transition-all duration-300 hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] flex flex-col h-64 overflow-hidden backdrop-blur-sm">
+                <div
+                    class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity transform group-hover:scale-110 duration-500">
+                    <span class="material-symbols-outlined text-[120px] text-emerald-500">forest</span>
+                </div>
+                <div class="mb-auto z-10">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-500 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                        <span class="material-symbols-outlined text-2xl">eco</span>
+                    </div>
+                    <h3 class="text-white text-xl font-bold mb-2">Green Impact</h3>
+                    <p class="text-white/60 text-sm leading-relaxed">Track carbon footprint reduction and fleet
+                        electrification metrics.</p>
+                </div>
+                <div
+                    class="mt-4 flex items-center text-emerald-500 text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-2 group-hover:translate-y-0 duration-300">
+                    View Impact <span class="material-symbols-outlined text-sm ml-1">arrow_forward</span>
+                </div>
+            </a>
+
+            <!-- System Status (Static Info) -->
+            <div
+                class="group relative bg-surface-card/20 border border-white/5 rounded-2xl p-6 flex flex-col h-64 overflow-hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-white/80 font-bold">System Status</h3>
+                    <span class="text-green-500 text-xs font-bold bg-green-500/10 px-2 py-1 rounded">ONLINE</span>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-white/50">Server Load</span>
+                        <span class="text-white/90">24%</span>
+                    </div>
+                    <div class="w-full bg-white/10 rounded-full h-1.5">
+                        <div class="bg-primary h-1.5 rounded-full" style="width: 24%"></div>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-white/50">Active Users</span>
+                        <span class="text-white/90">18 Dispatchers</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-white/50">Last Backup</span>
+                        <span class="text-white/90">12:00 AM</span>
+                    </div>
+                </div>
+                <div class="mt-auto text-xs text-white/30 text-center">
+                    Transport OptiSys v2.4.0
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

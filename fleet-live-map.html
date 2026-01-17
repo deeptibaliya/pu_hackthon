@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Live Fleet Monitoring Map</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#13ec5b",
+                        "background-light": "#f6f8f6",
+                        "background-dark": "#102216",
+                        "surface-dark": "#112217",
+                        "surface-light": "#193322",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"],
+                        "mono": ["Public Sans", "monospace"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for dark theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #112217;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #23482f;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #326744;
+        }
+
+        .glass-panel {
+            background: rgba(17, 34, 23, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Map Marker Pulse Animation */
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.33);
+                opacity: 1;
+            }
+
+            80%,
+            100% {
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse-dot {
+            0% {
+                transform: scale(0.8);
+            }
+
+            50% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(0.8);
+            }
+        }
+
+        .marker-pulse::before {
+            content: '';
+            position: absolute;
+            display: block;
+            width: 200%;
+            height: 200%;
+            box-sizing: border-box;
+            margin-left: -50%;
+            margin-top: -50%;
+            border-radius: 50%;
+            background-color: inherit;
+            /* inherit parent color */
+            animation: pulse-ring 1.25s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-white font-display overflow-hidden h-screen flex flex-col">
+    <!-- Top Navigation & Stats Bar -->
+    <header
+        class="flex items-center justify-between border-b border-[#23482f] bg-surface-dark px-6 py-3 z-30 shrink-0 h-18">
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-4">
+            <div class="flex items-center justify-center size-10 rounded-lg bg-[#23482f] text-primary">
+                <span class="material-symbols-outlined" style="font-size: 28px;">directions_bus</span>
+            </div>
+            <div>
+                <h1 class="text-white text-lg font-bold leading-tight tracking-tight">CityBus Command Center</h1>
+                <p class="text-[#92c9a4] text-xs font-medium">New Delhi Region • Live Operations</p>
+            </div>
+        </div>
+        <!-- Quick Stats Widget (Inline) -->
+        <div class="hidden xl:flex items-center gap-6 bg-[#193322] px-6 py-2 rounded-xl border border-[#23482f]/50">
+            <div class="flex items-center gap-3 border-r border-[#23482f] pr-6">
+                <div class="flex flex-col">
+                    <span class="text-[#92c9a4] text-xs font-medium uppercase tracking-wider">Active Buses</span>
+                    <div class="flex items-end gap-1.5">
+                        <span class="text-white text-xl font-bold leading-none">842</span>
+                        <span class="text-primary text-xs font-medium mb-0.5">▲ 2%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 border-r border-[#23482f] pr-6">
+                <div class="flex flex-col">
+                    <span class="text-[#92c9a4] text-xs font-medium uppercase tracking-wider">Avg Speed</span>
+                    <div class="flex items-end gap-1.5">
+                        <span class="text-white text-xl font-bold leading-none">24 <span
+                                class="text-sm font-normal text-[#92c9a4]">km/h</span></span>
+                        <span class="text-primary text-xs font-medium mb-0.5">▲ 1.5%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="flex flex-col">
+                    <span class="text-[#92c9a4] text-xs font-medium uppercase tracking-wider">Emergencies</span>
+                    <div class="flex items-end gap-1.5">
+                        <span class="text-red-500 text-xl font-bold leading-none">3</span>
+                        <span class="text-[#92c9a4] text-xs font-normal mb-0.5">Alerts</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Right Side: User & Settings -->
+        <div class="flex items-center gap-4">
+            <button
+                class="relative p-2 text-[#92c9a4] hover:text-white hover:bg-[#23482f] rounded-full transition-colors">
+                <span class="material-symbols-outlined">notifications</span>
+                <span class="absolute top-2 right-2 size-2 bg-red-500 rounded-full border border-surface-dark"></span>
+            </button>
+            <div class="h-8 w-px bg-[#23482f]"></div>
+            <div class="flex items-center gap-3">
+                <div class="text-right hidden md:block">
+                    <p class="text-white text-sm font-medium">Control Room 1</p>
+                    <p class="text-[#92c9a4] text-xs">Admin</p>
+                </div>
+                <div class="size-10 rounded-full bg-cover bg-center border-2 border-[#23482f]"
+                    data-alt="User profile picture of a control room administrator"
+                    style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCM0z7GPjKSGhZwnMPN5m6AcLMqq67J9X7x9oUxU0dOW25tlKAg8llOBuuhmoyCKlrYzZKXf-_h-9ut6kp2DmDtFirMt6m2cfGWSr3rKCpLWvuWd2xa265bI9tgHlsO73EpJ0t0jTgnJnK3Cl3FmOfgQmWy4vbp-T2821lbcpUr3ZtkPDgvsHvfPJgp9F7pE_JL5ijLbbIPbHe9ZeqwSLr6O7IKyLkL6h-hoNMHBw8F0a2p0NmR3TEruSkX2OQIecvHhi-xiopqo-c');">
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- Main Content Layout -->
+    <div class="flex flex-1 overflow-hidden relative">
+        <!-- Sidebar: Filters & Nav -->
+        <aside
+            class="w-80 bg-surface-dark border-r border-[#23482f] flex flex-col z-20 overflow-y-auto shrink-0 transition-all duration-300">
+            <!-- Navigation List -->
+            <nav class="flex flex-col gap-1 p-4 pb-2">
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[#23482f] text-white border-l-4 border-primary shadow-lg shadow-black/20"
+                    href="fleet-live-map.html">
+                    <span class="material-symbols-outlined text-primary">map</span>
+                    <span class="text-sm font-medium">Live Map</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#92c9a4] hover:bg-[#23482f]/50 hover:text-white transition-colors"
+                    href="fleet-live-map.html">
+                    <span class="material-symbols-outlined">directions_bus</span>
+                    <span class="text-sm font-medium">Fleet Status</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#92c9a4] hover:bg-[#23482f]/50 hover:text-white transition-colors"
+                    href="fleet-performance-analytics.html">
+                    <span class="material-symbols-outlined">trending_up</span>
+                    <span class="text-sm font-medium">Fleet Analytics</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#92c9a4] hover:bg-[#23482f]/50 hover:text-white transition-colors"
+                    href="route-optimization.html">
+                    <span class="material-symbols-outlined">alt_route</span>
+                    <span class="text-sm font-medium">Optimization</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#92c9a4] hover:bg-[#23482f]/50 hover:text-white transition-colors"
+                    href="environmental-impact.html">
+                    <span class="material-symbols-outlined">eco</span>
+                    <span class="text-sm font-medium">Green Impact</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#92c9a4] hover:bg-[#23482f]/50 hover:text-white transition-colors"
+                    href="crowd-heatmap.html">
+                    <span class="material-symbols-outlined">monitoring</span>
+                    <span class="text-sm font-medium">Heatmaps</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#92c9a4] hover:bg-[#23482f]/50 hover:text-white transition-colors"
+                    href="safety-center.html">
+                    <span class="material-symbols-outlined">warning</span>
+                    <span class="text-sm font-medium">Incidents</span>
+                    <span class="ml-auto bg-red-500/20 text-red-400 text-xs px-2 py-0.5 rounded-full font-bold">3</span>
+                </a>
+            </nav>
+            <div class="h-px w-full bg-[#23482f] my-2"></div>
+            <!-- Filters Section -->
+            <div class="p-4 flex flex-col gap-5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-white text-xs font-bold uppercase tracking-wider text-opacity-80">Map Filters</h3>
+                    <button class="text-primary text-xs hover:underline">Reset</button>
+                </div>
+                <!-- City Filter -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-[#92c9a4] text-xs font-medium">Region / City</label>
+                    <div class="relative">
+                        <select
+                            class="w-full bg-[#193322] text-white text-sm border border-[#326744] rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-primary focus:border-primary appearance-none outline-none">
+                            <option>New Delhi</option>
+                            <option>Mumbai</option>
+                            <option>Bengaluru</option>
+                        </select>
+                        <span
+                            class="material-symbols-outlined absolute right-3 top-2.5 text-[#92c9a4] pointer-events-none text-lg">expand_more</span>
+                    </div>
+                </div>
+                <!-- Depot Filter -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-[#92c9a4] text-xs font-medium">Bus Depot</label>
+                    <div class="relative">
+                        <select
+                            class="w-full bg-[#193322] text-white text-sm border border-[#326744] rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-primary focus:border-primary appearance-none outline-none">
+                            <option>All Depots</option>
+                            <option>Rajghat Depot</option>
+                            <option>Mayapuri Depot</option>
+                            <option>Kalkaji Depot</option>
+                        </select>
+                        <span
+                            class="material-symbols-outlined absolute right-3 top-2.5 text-[#92c9a4] pointer-events-none text-lg">expand_more</span>
+                    </div>
+                </div>
+                <!-- Route Search -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-[#92c9a4] text-xs font-medium">Route ID</label>
+                    <div
+                        class="flex w-full items-center bg-[#193322] border border-[#326744] rounded-lg focus-within:ring-1 focus-within:ring-primary focus-within:border-primary overflow-hidden">
+                        <span class="material-symbols-outlined text-[#92c9a4] pl-3 text-lg">search</span>
+                        <input
+                            class="w-full bg-transparent border-none text-white text-sm px-2 py-2.5 focus:ring-0 placeholder-[#92c9a4]/50"
+                            placeholder="e.g. 534, 419" type="text" />
+                    </div>
+                </div>
+                <!-- Status Toggles -->
+                <div class="flex flex-col gap-2 pt-2">
+                    <label class="text-[#92c9a4] text-xs font-medium">Show Status</label>
+                    <div class="flex gap-2">
+                        <button
+                            class="flex-1 py-1.5 bg-[#193322] border border-[#326744] rounded flex justify-center items-center gap-1.5 hover:bg-[#23482f] transition-colors active:bg-[#23482f]">
+                            <div class="size-2 rounded-full bg-primary"></div>
+                            <span class="text-[10px] text-white">Safe</span>
+                        </button>
+                        <button
+                            class="flex-1 py-1.5 bg-[#193322] border border-[#326744] rounded flex justify-center items-center gap-1.5 hover:bg-[#23482f] transition-colors">
+                            <div class="size-2 rounded-full bg-amber-500"></div>
+                            <span class="text-[10px] text-white">Busy</span>
+                        </button>
+                        <button
+                            class="flex-1 py-1.5 bg-[#193322] border border-[#326744] rounded flex justify-center items-center gap-1.5 hover:bg-[#23482f] transition-colors">
+                            <div class="size-2 rounded-full bg-red-500"></div>
+                            <span class="text-[10px] text-white">Full</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Filtered Fleet List Example -->
+            <div class="flex-1 p-4 overflow-y-auto">
+                <h3 class="text-white text-xs font-bold uppercase tracking-wider text-opacity-80 mb-3">Filtered Buses
+                    (4)</h3>
+                <div class="flex flex-col gap-2">
+                    <!-- List Item 1 -->
+                    <div
+                        class="flex items-center justify-between p-3 rounded-lg bg-[#193322] border border-[#23482f] hover:border-primary/50 cursor-pointer group transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="size-2 rounded-full bg-primary shadow-[0_0_8px_rgba(19,236,91,0.6)]"></div>
+                            <div>
+                                <p class="text-sm font-bold text-white group-hover:text-primary transition-colors">
+                                    DL-1PC-1234</p>
+                                <p class="text-xs text-[#92c9a4]">Route 534</p>
+                            </div>
+                        </div>
+                        <span
+                            class="material-symbols-outlined text-[#92c9a4] group-hover:translate-x-1 transition-transform text-sm">chevron_right</span>
+                    </div>
+                    <!-- List Item 2 -->
+                    <div
+                        class="flex items-center justify-between p-3 rounded-lg bg-[#193322] border border-[#23482f] hover:border-amber-500/50 cursor-pointer group transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="size-2 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]"></div>
+                            <div>
+                                <p class="text-sm font-bold text-white group-hover:text-amber-500 transition-colors">
+                                    DL-1PC-5678</p>
+                                <p class="text-xs text-[#92c9a4]">Route 419</p>
+                            </div>
+                        </div>
+                        <span
+                            class="material-symbols-outlined text-[#92c9a4] group-hover:translate-x-1 transition-transform text-sm">chevron_right</span>
+                    </div>
+                    <!-- List Item 3 -->
+                    <div
+                        class="flex items-center justify-between p-3 rounded-lg bg-[#193322] border border-[#23482f] hover:border-red-500/50 cursor-pointer group transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="size-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]"></div>
+                            <div>
+                                <p class="text-sm font-bold text-white group-hover:text-red-500 transition-colors">
+                                    DL-1PC-9988</p>
+                                <p class="text-xs text-[#92c9a4]">Route 202</p>
+                            </div>
+                        </div>
+                        <span
+                            class="material-symbols-outlined text-[#92c9a4] group-hover:translate-x-1 transition-transform text-sm">chevron_right</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        <!-- Map Area -->
+        <main class="flex-1 relative bg-[#0a150f] overflow-hidden group">
+            <!-- Leaflet Map Container -->
+            <div id="map" class="absolute inset-0 z-0"></div>
+
+            <!-- Map Controls -->
+            <div class="absolute bottom-6 right-6 flex flex-col gap-2 z-[400]">
+                <button onclick="map.zoomIn()"
+                    class="size-10 bg-surface-dark border border-[#23482f] text-white hover:bg-[#23482f] rounded-lg shadow-lg flex items-center justify-center transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined">add</span>
+                </button>
+                <button onclick="map.zoomOut()"
+                    class="size-10 bg-surface-dark border border-[#23482f] text-white hover:bg-[#23482f] rounded-lg shadow-lg flex items-center justify-center transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined">remove</span>
+                </button>
+                <button onclick="map.setView([28.6139, 77.2090], 12)"
+                    class="size-10 bg-surface-dark border border-[#23482f] text-primary hover:bg-[#23482f] rounded-lg shadow-lg flex items-center justify-center mt-2 transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined">my_location</span>
+                </button>
+            </div>
+
+            <!-- Legend Overlay -->
+            <div
+                class="absolute top-6 right-6 bg-surface-dark/90 backdrop-blur border border-[#23482f] p-3 rounded-lg shadow-lg flex flex-col gap-2 z-[400]">
+                <div class="flex items-center gap-2">
+                    <div class="size-2.5 bg-primary rounded-full"></div>
+                    <span class="text-[10px] text-[#92c9a4] font-medium">Low Crowd</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="size-2.5 bg-amber-500 rounded-full"></div>
+                    <span class="text-[10px] text-[#92c9a4] font-medium">Med Crowd</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="size-2.5 bg-red-500 rounded-full"></div>
+                    <span class="text-[10px] text-[#92c9a4] font-medium">High / Alert</span>
+                </div>
+            </div>
+
+            <!-- Floating Detail Card (Initially Hidden, kept for reference structure, can be populated dynamically) -->
+            <div id="float-card" class="hidden absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[500]">
+                <!-- Content can be injected -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Initialize Map
+        // New Delhi coordinates: 28.6139, 77.2090
+        var map = L.map('map', {
+            zoomControl: false, // We use custom buttons
+            attributionControl: false
+        }).setView([28.6139, 77.2090], 12);
+
+        // Dark Theme Tiles (CartoDB Dark Matter)
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 20
+        }).addTo(map);
+
+        // Custom Icons using DivIcon to match the previous CSS design
+        const createBusIcon = (colorClass, pulseColor, icon = 'directions_bus', isSelected = false) => {
+            // Mapping Tailwind colors to hex for shadow if needed, but using classes mainly.
+            // Using inline styles for simplicity in the HTML string.
+            let colorHex = '#13ec5b'; // primary
+            if (colorClass === 'bg-amber-500') colorHex = '#f59e0b';
+            if (colorClass === 'bg-red-500') colorHex = '#ef4444';
+
+            let pulseHtml = `<div class="absolute size-3 ${colorClass} rounded-full marker-pulse" style="top:50%; left:50%; transform:translate(-50%, -50%);"></div>`;
+            if (isSelected) {
+                pulseHtml = `<div class="absolute inset-0 bg-primary/30 rounded-full animate-ping"></div>`;
+            }
+
+            let content = `
+                <div class="relative flex items-center justify-center size-8">
+                    ${!isSelected ? pulseHtml : ''}
+                    <div class="relative size-6 bg-surface-dark border-2 border-white/20 ${isSelected ? 'border-2 border-white size-8' : ''} rounded-full flex items-center justify-center shadow-lg transform transition-transform hover:scale-110" style="background-color: #112217; border-color: ${colorHex};">
+                        <span class="material-symbols-outlined text-white" style="font-size: ${isSelected ? '18px' : '14px'};">${icon}</span>
+                    </div>
+                </div>
+             `;
+
+            return L.divIcon({
+                className: 'bg-transparent',
+                html: content,
+                iconSize: [32, 32],
+                iconAnchor: [16, 16]
+            });
+        };
+
+        // Marker Data
+        const buses = [
+            { id: "DL-1PC-8821", lat: 28.6200, lng: 77.2100, status: "safe", color: "bg-primary", icon: "directions_bus" },
+            { id: "DL-1PC-1234", lat: 28.6139, lng: 77.2090, status: "safe", color: "bg-primary", icon: "directions_bus", selected: true }, // Central
+            { id: "DL-1PC-5678", lat: 28.6350, lng: 77.2250, status: "busy", color: "bg-amber-500", icon: "directions_bus" },
+            { id: "DL-1PC-9988", lat: 28.6000, lng: 77.2300, status: "emergency", color: "bg-red-500", icon: "warning", alert: "Emergency!" }
+        ];
+
+        buses.forEach(bus => {
+            let icon = createBusIcon(bus.color, bus.color, bus.icon, bus.selected);
+            let marker = L.marker([bus.lat, bus.lng], { icon: icon }).addTo(map);
+
+            // Add Popup/Tooltip
+            if (bus.selected) {
+                // For the selected one, we might want to show the detailed card. 
+                // For now, let's just add a popup that looks similar roughly.
+                const popupContent = `
+                    <div class="text-xs text-black font-sans w-48">
+                        <h3 class="font-bold text-sm">DL-1PC-1234</h3>
+                         <p class="text-xs">Route 534 • Toward Nehru Place</p>
+                         <div class="flex justify-between mt-2 font-bold">
+                            <span>32 km/h</span>
+                            <span>02 min</span>
+                         </div>
+                    </div>
+                 `;
+                marker.bindPopup(popupContent).openPopup();
+            } else {
+                marker.bindTooltip(bus.id, {
+                    permanent: false,
+                    direction: "top",
+                    className: "bg-surface-dark text-white border border-[#23482f] px-2 py-1 rounded text-[10px]"
+                });
+
+                if (bus.alert) {
+                    marker.bindTooltip(bus.alert, {
+                        permanent: true,
+                        direction: "bottom",
+                        className: "bg-red-900/90 text-red-100 border border-red-500 px-2 py-1 rounded text-[10px] font-bold"
+                    });
+                }
+            }
+        });
+
+    </script>
+    </div>
+</body>
+
+</html>
